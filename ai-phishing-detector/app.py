@@ -42,7 +42,7 @@ st.markdown("""
   <div class="ipboy-hero-subtitle">Análise inteligente de mensagens suspeitas</div>
   <div class="ipboy-hero-tagline">HACKING THE FUTURE · TRIAGEM EDUCATIVA</div>
 </div>
-
+""", unsafe_allow_html=True)
 
 with st.sidebar:
     st.header("Como utilizar")
