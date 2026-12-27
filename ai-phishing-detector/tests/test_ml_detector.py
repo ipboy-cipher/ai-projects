@@ -39,3 +39,20 @@ def test_high_risk_heuristics_are_not_downgraded_by_ml():
     )
     assert result["risk"] == "Alto"
     assert result["engine"] == "heurística (sinais combinados)"
+
+
+def test_educational_password_advice_is_not_misclassified_by_model_or_fallback():
+    result = analyze_with_fallback(
+        "Nunca deves fornecer a tua palavra-passe a terceiros. Protege os teus dados e ativa a autenticação de dois fatores."
+    )
+    assert result["risk"] == "Baixo"
+    assert not any("Pedido de credenciais ou dados sensíveis" in reason for reason in result["reasons"])
+
+
+def test_t5_urgent_account_suspension_is_not_downgraded_to_medium():
+    result = analyze_with_fallback(
+        "AVISO URGENTE: A tua conta será suspensa hoje. Para evitar limitações, confirma imediatamente os teus dados através do link enviado."
+    )
+    assert result["risk"] == "Alto"
+    assert result["score"] >= 6
+    assert result["engine"] == "heurística (sinais combinados)"
