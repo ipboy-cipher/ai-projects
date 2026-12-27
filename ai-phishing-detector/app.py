@@ -66,7 +66,7 @@ if run:
 
     grok_result = None
     if message.strip() and grok_key:
-        with st.spinner("A Grok está a analisar o contexto…"):
+        with st.spinner("A especialização de IA está a analisar o contexto…"):
             grok_result = analyze_with_grok(message, result, api_key=grok_key)
 
     st.divider()
@@ -74,6 +74,8 @@ if run:
     a, b = st.columns(2)
     a.metric("Nível indicativo de risco", result["risk"])
     b.metric("Pontuação local", f'{result["score"]}/10')
+    engine_label = result.get("engine", "heurística/ML local").split(" (")[0]
+    st.caption(f"Motor de análise: {engine_label}")
     confidence = result.get("confidence")
     if confidence is not None:
         st.caption(f"Confiança interna do classificador local: {confidence:.0%} — não é uma probabilidade garantida.")
@@ -94,14 +96,14 @@ if run:
         for url in result["urls"]:
             st.code(url)
 
-    st.markdown("#### Análise contextual Grok")
+    st.markdown("#### Especialização de IA")
     if grok_result:
-        st.caption(f"Modelo externo: {grok_result['model']}. A Grok não altera o nível de risco nem a pontuação local.")
+        st.caption("A análise contextual complementa o resultado local e não altera o nível de risco nem a pontuação.")
         st.markdown(grok_result["explanation"])
     elif grok_key:
-        st.info("A Grok não respondeu nesta tentativa. O resultado local continua disponível; verifica a configuração, os limites e a disponibilidade da API.")
+        st.info("A especialização de IA não está disponível nesta tentativa. O resultado local continua disponível.")
     else:
-        st.caption("Análise contextual adicional indisponível nesta sessão; resultado local apresentado.")
+        st.caption("A especialização de IA não está disponível nesta sessão; resultado local apresentado.")
 
     report_lines = [
         "IPBOY AI Phishing Detector — relatório educativo",
@@ -111,10 +113,10 @@ if run:
         "", "Indicadores locais:", *[f"- {r}" for r in result["reasons"]],
     ]
     if grok_result:
-        report_lines.extend(["", "Análise contextual Grok:", grok_result["explanation"]])
+        report_lines.extend(["", "Especialização de IA:", grok_result["explanation"]])
     report_lines.extend(["", "Limitação: resultado indicativo; pode haver falsos positivos e falsos negativos."])
     report = "\n".join(report_lines)
     st.download_button("Descarregar relatório TXT", report, file_name="relatorio-phishing.txt", mime="text/plain")
 
 st.divider()
-st.caption("Confirma sempre pedidos sensíveis através dos canais oficiais. Nenhuma análise automática garante segurança.")
+st.caption("Confirma sempre pedidos sensíveis através dos canais oficiais. Não introduzas palavras-passe, códigos OTP, credenciais ou dados pessoais reais. Quando a especialização de IA externa estiver ativa, o texto submetido é enviado a um fornecedor externo para análise. Nenhuma análise automática garante segurança.")
