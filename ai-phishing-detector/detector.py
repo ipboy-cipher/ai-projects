@@ -27,6 +27,8 @@ NEGATION_PATTERNS = [
     r"\bn[aã]o\s+(?:envies|envie|enviar|mandes|mande|partilhes|partilhe|forneças|forneca|forneça|introduzas|introduza|insiras|insira|divulgues|divulgue)\b",
     r"\bnunca\s+(?:envies|envie|mandes|mande|partilhes|partilhe|forneças|forneca|forneça|introduzas|introduza|insiras|insira)\b",
     r"\bn[aã]o\s+deves\s+(?:enviar|partilhar|fornecer|introduzir|divulgar)\b",
+    r"\bnunca\s+(?:deve|deverá|devera|pode)\s+ser\s+(?:partilhada|compartilhada|enviada|divulgada)\b",
+    r"\bn[aã]o\s+(?:deve|deverá|devera|pode)\s+ser\s+(?:partilhada|compartilhada|enviada|divulgada)\b",
 ]
 
 def _requests_sensitive_data(lower: str) -> bool:
