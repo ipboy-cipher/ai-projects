@@ -9,7 +9,7 @@ Aplicação educativa que analisa mensagens e assinala indicadores comuns de phi
 ## Funcionalidades
 
 - Análise local do texto introduzido.
-- Indicadores de urgência, pedidos de credenciais, ofertas inesperadas, pagamentos e links.
+- Indicadores de urgência, ameaças de bloqueio, pedidos de credenciais, ofertas inesperadas, pagamentos, ações por link e URLs suspeitos.
 - Pontuação indicativa de 0 a 10 e classificação Baixo/Médio/Alto.
 - Explicação dos indicadores detetados.
 - Links apresentados como texto, sem serem abertos.
