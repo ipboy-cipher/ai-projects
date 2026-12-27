@@ -11,7 +11,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 API_URL = "https://api.x.ai/v1/responses"
-DEFAULT_MODEL = "grok-4.1-fast"
+DEFAULT_MODEL = "grok-4.7"
 MAX_MESSAGE_CHARS = 5000
 TIMEOUT_SECONDS = 12
 
