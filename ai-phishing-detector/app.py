@@ -7,13 +7,12 @@ from grok_analyzer import analyze_with_grok
 st.set_page_config(page_title="IPBOY AI Phishing Detector", page_icon="🛡️", layout="wide")
 st.title("🛡️ IPBOY AI Phishing Detector")
 st.caption("HACKING THE FUTURE · Triagem educativa de mensagens suspeitas")
-st.warning("O classificador local usa exemplos demonstrativos pequenos. Nenhum resultado garante segurança. A análise contextual Grok é opcional e só funciona quando XAI_API_KEY está configurada.")
+st.caption("Análise inteligente de mensagens suspeitas · Ipboy Cipher")
 
 with st.sidebar:
     st.header("Como utilizar")
     st.markdown("1. Cole o texto recebido.\n2. Selecione **Analisar mensagem**.\n3. Confirme qualquer pedido através de um canal oficial.")
     st.markdown("**Não introduza** palavras-passe, códigos OTP ou dados pessoais reais.")
-    st.markdown("Se a Grok estiver configurada, o texto submetido e os resultados locais serão enviados à API externa para análise contextual.")
     st.markdown("Projeto demonstrativo de Ipboy Cipher.")
 
 def load_example(text):
@@ -103,7 +102,7 @@ if run:
     elif grok_key:
         st.info("A Grok não respondeu nesta tentativa. O resultado local continua disponível; verifica a configuração, os limites e a disponibilidade da API.")
     else:
-        st.info("Grok não configurada: a aplicação utilizou apenas o sistema local. Para ativar, define XAI_API_KEY nos Secrets do Streamlit.")
+        st.caption("Análise contextual adicional indisponível nesta sessão; resultado local apresentado.")
 
     report_lines = [
         "IPBOY AI Phishing Detector — relatório educativo",
@@ -120,4 +119,4 @@ if run:
     st.download_button("Descarregar relatório TXT", report, file_name="relatorio-phishing.txt", mime="text/plain")
 
 st.divider()
-st.caption("O texto só é enviado à API Grok se XAI_API_KEY estiver configurada. Caso contrário, a aplicação usa apenas a análise local. Não cole dados pessoais reais. A plataforma de alojamento pode ter registos operacionais.")
+st.caption("Confirma sempre pedidos sensíveis através dos canais oficiais. Nenhuma análise automática garante segurança.")
