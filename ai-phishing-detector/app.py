@@ -74,7 +74,6 @@ if run:
     a, b = st.columns(2)
     a.metric("Nível indicativo de risco", result["risk"])
     b.metric("Pontuação local", f'{result["score"]}/10')
-    st.caption(f"Motor de análise: {result.get('engine', 'heurística')}")
     confidence = result.get("confidence")
     if confidence is not None:
         st.caption(f"Confiança interna do classificador local: {confidence:.0%} — não é uma probabilidade garantida.")
@@ -108,7 +107,6 @@ if run:
         "IPBOY AI Phishing Detector — relatório educativo",
         f"Risco local: {result['risk']}",
         f"Pontuação local: {result['score']}/10",
-        f"Motor local: {result.get('engine', 'heurística')}",
         f"Confiança interna: {confidence:.0%}" if confidence is not None else "Confiança interna: indisponível",
         "", "Indicadores locais:", *[f"- {r}" for r in result["reasons"]],
     ]
