@@ -85,3 +85,23 @@ def test_financial_message_requesting_confirmation_code_is_high_risk():
 def test_mention_of_password_without_request_is_not_credential_request():
     result = analyze_message("A palavra-passe nunca deve ser partilhada por mensagem.")
     assert not any("Pedido de credenciais ou dados sensíveis" in reason for reason in result["reasons"])
+
+
+def test_educational_advice_never_to_provide_password_is_low_risk():
+    result = analyze_message("Nunca deves fornecer a tua palavra-passe a terceiros. Protege os teus dados e ativa a autenticação de dois fatores.")
+    assert result["risk"] == "Baixo"
+    assert result["score"] < 3
+    assert not any("Pedido de credenciais ou dados sensíveis" in reason for reason in result["reasons"])
+
+
+def test_passive_password_safety_statement_stays_low_risk():
+    result = analyze_message("A palavra-passe nunca deve ser partilhada por mensagem.")
+    assert result["risk"] == "Baixo"
+    assert result["score"] < 3
+    assert not any("Pedido de credenciais ou dados sensíveis" in reason for reason in result["reasons"])
+
+
+def test_urgent_account_data_confirmation_reaches_high_risk():
+    result = analyze_message("AVISO URGENTE: A tua conta será suspensa hoje. Para evitar limitações, confirma imediatamente os teus dados através do link enviado.")
+    assert result["risk"] == "Alto"
+    assert result["score"] >= 6
