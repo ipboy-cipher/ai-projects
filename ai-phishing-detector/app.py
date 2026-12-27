@@ -5,9 +5,44 @@ from ml_detector import analyze_with_fallback
 from grok_analyzer import analyze_with_grok
 
 st.set_page_config(page_title="IPBOY AI Phishing Detector", page_icon="🛡️", layout="wide")
-st.title("🛡️ IPBOY AI Phishing Detector")
-st.caption("HACKING THE FUTURE · Triagem educativa de mensagens suspeitas")
-st.caption("Análise inteligente de mensagens suspeitas · Ipboy Cipher")
+st.markdown("""
+<style>
+.ipboy-hero {
+    padding: 1.15rem 1.35rem;
+    margin: 0 0 0.8rem 0;
+    border: 1px solid rgba(70, 150, 255, 0.25);
+    border-left: 4px solid #42A5F5;
+    border-radius: 12px;
+    background: linear-gradient(115deg, rgba(18, 42, 76, 0.72), rgba(15, 22, 38, 0.42));
+}
+.ipboy-hero-title {
+    margin: 0;
+    font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: 0.035em;
+    color: #DCEBFF;
+}
+.ipboy-hero-title span { color: #55B6FF; }
+.ipboy-hero-subtitle {
+    margin: 0.45rem 0 0 0;
+    color: #B7C7DA;
+    font-size: 0.96rem;
+}
+.ipboy-hero-tagline {
+    margin-top: 0.85rem;
+    color: #70BFFF;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+}
+</style>
+<div class="ipboy-hero">
+  <div class="ipboy-hero-title">🛡️ IPBOY <span>AI</span> PHISHING DETECTOR</div>
+  <div class="ipboy-hero-subtitle">Análise inteligente de mensagens suspeitas</div>
+  <div class="ipboy-hero-tagline">HACKING THE FUTURE · TRIAGEM EDUCATIVA</div>
+</div>
+
 
 with st.sidebar:
     st.header("Como utilizar")
