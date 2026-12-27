@@ -4,17 +4,50 @@ from urllib.parse import urlparse
 URL_RE = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
 
 RULES = [
-    ("Pressão ou urgência", ["urgente", "imediatamente", "último aviso", "ultimo aviso", "ultima oportunidade", "última oportunidade", "expira hoje", "24 horas"], 2),
-    ("Ameaça de bloqueio ou suspensão", ["suspensa", "suspenso", "bloqueada", "bloqueado", "bloqueio permanente", "suspensão", "suspensao", "será suspensa", "sera suspensa"], 2),
-    ("Pedido de credenciais ou códigos", ["palavra-passe", "palavras-passe", "senha", "password", "código de verificação", "codigo de verificacao", "código otp", "codigo otp", "otp", "pin", "dados bancários", "dados bancarios", "dados de acesso", "credenciais", "introduz os teus dados", "introduza os seus dados", "confirmar a tua identidade", "confirmar a sua identidade"], 4),
+    ("Pressão ou urgência", ["urgente", "imediatamente", "último aviso", "ultimo aviso", "ultima oportunidade", "última oportunidade", "expira hoje", "24 horas", "evitar limitações", "evitar limitacoes", "evitar penalização", "evitar penalizacao"], 2),
+    ("Ameaça de bloqueio ou suspensão", ["suspensa", "suspenso", "bloqueada", "bloqueado", "bloqueio permanente", "suspensão", "suspensao", "será suspensa", "sera suspensa", "será bloqueada", "sera bloqueada"], 2),
     ("Prémio ou oferta inesperada", ["ganhaste", "ganhou", "prémio", "premio", "oferta grátis", "oferta gratis", "recompensa", "selecionado"], 2),
     ("Pedido relacionado com pagamento", ["transferência", "transferencia", "pagamento pendente", "taxa de entrega", "confirmar pagamento"], 2),
     ("Ação solicitada através de link", ["clica no link", "clique no link", "link abaixo", "abre o link", "abra o link", "acede ao link", "acesse ao link"], 2),
     ("Referência a uma organização ou serviço", ["banco", "conta", "suporte", "administração", "administracao", "microsoft", "google", "whatsapp", "correios"], 1),
 ]
 
+SENSITIVE_TERMS = [
+    "palavra-passe", "palavras-passe", "senha", "password", "código de verificação",
+    "codigo de verificacao", "código otp", "codigo otp", "otp", "pin", "dados bancários",
+    "dados bancarios", "dados de acesso", "credenciais", "código de confirmação",
+    "codigo de confirmacao", "dados da tua conta", "dados da sua conta"
+]
+REQUEST_VERBS = [
+    "envia", "envie", "enviar", "manda", "mande", "partilha", "partilhe",
+    "fornece", "forneça", "introduz", "introduza", "insere", "insira",
+    "confirma", "confirme", "digita", "digite", "responde com", "informa"
+]
+NEGATION_PATTERNS = [
+    r"\bn[aã]o\s+(?:envies|envie|enviar|mandes|mande|partilhes|partilhe|forneças|forneca|forneça|introduzas|introduza|insiras|insira|divulgues|divulgue)\b",
+    r"\bnunca\s+(?:envies|envie|mandes|mande|partilhes|partilhe|forneças|forneca|forneça|introduzas|introduza|insiras|insira)\b",
+    r"\bn[aã]o\s+deves\s+(?:enviar|partilhar|fornecer|introduzir|divulgar)\b",
+]
+
+def _requests_sensitive_data(lower: str) -> bool:
+    has_sensitive = any(term in lower for term in SENSITIVE_TERMS)
+    if not has_sensitive:
+        return False
+    # Explicit safety advice must not be mistaken for a request to disclose data.
+    if any(re.search(pattern, lower) for pattern in NEGATION_PATTERNS):
+        return False
+    has_request = any(verb in lower for verb in REQUEST_VERBS)
+    # Also catch common direct requests without a listed verb.
+    direct_request = any(phrase in lower for phrase in (
+        "preciso da tua senha", "preciso da sua senha", "envia o código",
+        "envia o codigo", "envia o teu código", "envia o teu codigo",
+        "envia os teus dados", "envie os seus dados", "confirma o código otp",
+        "confirme o código otp", "confirma o codigo otp", "confirme o codigo otp"
+    ))
+    return has_request or direct_request
+
 def analyze_message(message: str) -> dict:
-    """Triagem heurística educativa; não é um modelo treinado nem um veredito."""
+    """Triagem heurística contextual e educativa; não é um veredito de segurança."""
     text = (message or "").strip()
     lower = text.lower()
     if not text:
@@ -23,11 +56,19 @@ def analyze_message(message: str) -> dict:
     score = 0
     reasons = []
     urls = URL_RE.findall(text)
+
     for label, terms, points in RULES:
         matches = [term for term in terms if term in lower]
         if matches:
             score += points
             reasons.append(f"{label}: {', '.join(matches[:3])}.")
+
+    if _requests_sensitive_data(lower):
+        score += 5
+        matched = [term for term in SENSITIVE_TERMS if term in lower]
+        reasons.append(f"Pedido de credenciais ou dados sensíveis: {', '.join(matched[:3])}.")
+    elif any(term in lower for term in SENSITIVE_TERMS):
+        reasons.append("A mensagem menciona credenciais ou códigos, mas não foi identificado um pedido explícito para os divulgar.")
 
     if urls:
         reasons.append(f"A mensagem contém {len(urls)} link(s); confirme o domínio antes de abrir.")
