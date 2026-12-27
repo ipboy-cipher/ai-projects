@@ -22,3 +22,20 @@ def test_empty_input_is_handled():
     result = analyze_with_fallback("")
     assert result["risk"] == "Sem conteúdo"
     assert result["score"] == 0
+
+
+def test_legitimate_warning_about_not_sharing_credentials_is_not_high_risk():
+    result = analyze_with_fallback(
+        "Estamos a atualizar o cadastro. Não envies palavras-passe nem códigos de confirmação."
+    )
+    assert result["risk"] in {"Baixo", "Médio"}
+    assert not (result["engine"] == "heurística (sinais combinados)" and result["risk"] == "Alto")
+
+
+def test_high_risk_heuristics_are_not_downgraded_by_ml():
+    result = analyze_with_fallback(
+        "A tua conta está em análise. Para evitar limitações, envia o teu código de confirmação "
+        "e os teus dados de acesso diretamente nesta conversa."
+    )
+    assert result["risk"] == "Alto"
+    assert result["engine"] == "heurística (sinais combinados)"
