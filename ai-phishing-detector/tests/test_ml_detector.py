@@ -56,3 +56,12 @@ def test_t5_urgent_account_suspension_is_not_downgraded_to_medium():
     assert result["risk"] == "Alto"
     assert result["score"] >= 6
     assert result["engine"] == "heurística (sinais combinados)"
+
+
+
+def test_common_meeting_example_is_low_risk_not_medium():
+    result = analyze_with_fallback(
+        "Olá, a reunião de amanhã foi alterada para as 10h. Obrigado."
+    )
+    assert result["risk"] == "Baixo"
+    assert result["score"] <= 2
