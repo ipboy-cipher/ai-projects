@@ -91,11 +91,16 @@ def analyze_with_fallback(message: str) -> dict:
             return {**heuristic, "engine": "heurística (fallback: baixa confiança do modelo)", "confidence": confidence}
         if label == "phishing":
             risk = "Alto" if confidence >= 0.82 else "Médio"
+            score = min(10, max(3, round(confidence * 10)))
         else:
-            risk = "Baixo" if confidence >= 0.78 else "Médio"
+            # The model's confidence in the legitimate class is not a phishing-risk score.
+            # If it selects the legitimate class above the fallback threshold, keep the
+            # risk label and displayed risk score aligned instead of showing Medium 6/10.
+            risk = "Baixo"
+            score = min(2, max(0, round((1 - confidence) * 10)))
         return {
             "risk": risk,
-            "score": round(confidence * 10),
+            "score": score,
             "reasons": [
                 f"Modelo local TF-IDF + Logistic Regression classificou como {'suspeita de phishing' if label == 'phishing' else 'mensagem aparentemente legítima'}.",
                 "A confiança é uma estimativa interna do modelo, não uma probabilidade garantida.",
