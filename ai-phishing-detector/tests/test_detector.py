@@ -54,3 +54,34 @@ def test_input_is_not_modified_or_sent_anywhere():
     message = "Mensagem de teste sem dados reais"
     result = analyze_message(message)
     assert isinstance(result["reasons"], list)
+
+
+def test_legitimate_safety_advice_about_credentials_is_low_risk():
+    message = ("Bom dia. Estamos a atualizar o cadastro interno da equipa. "
+               "Consulta o procedimento oficial e verifica se os teus dados de contacto continuam atualizados. "
+               "Não envies palavras-passe nem códigos de confirmação.")
+    result = analyze_message(message)
+    assert result["risk"] == "Baixo"
+    assert result["score"] < 3
+    assert not any("Pedido de credenciais ou dados sensíveis" in reason for reason in result["reasons"])
+
+
+def test_explicit_credential_request_with_pressure_is_high_risk():
+    message = ("A tua conta está em análise. Para evitar limitações, envia o teu código de confirmação "
+               "e os teus dados de acesso diretamente nesta conversa.")
+    result = analyze_message(message)
+    assert result["risk"] == "Alto"
+    assert result["score"] >= 6
+    assert any("Pedido de credenciais ou dados sensíveis" in reason for reason in result["reasons"])
+
+
+def test_financial_message_requesting_confirmation_code_is_high_risk():
+    message = "A tua transferência está pendente. Envia o código de confirmação e os dados da tua conta nesta conversa."
+    result = analyze_message(message)
+    assert result["risk"] == "Alto"
+    assert result["score"] >= 6
+
+
+def test_mention_of_password_without_request_is_not_credential_request():
+    result = analyze_message("A palavra-passe nunca deve ser partilhada por mensagem.")
+    assert not any("Pedido de credenciais ou dados sensíveis" in reason for reason in result["reasons"])
