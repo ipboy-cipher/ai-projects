@@ -1,7 +1,7 @@
 import re
 from urllib.parse import urlparse
 
-URL_RE = re.compile(r"https?://[^\\s<>\\\"']+", re.IGNORECASE)
+URL_RE = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
 
 RULES = [
     ("Pressão ou urgência", ["urgente", "imediatamente", "último aviso", "ultimo aviso", "ultima oportunidade", "última oportunidade", "expira hoje", "24 horas"], 2),
