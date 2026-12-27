@@ -78,7 +78,11 @@ def analyze_with_fallback(message: str) -> dict:
     heuristic = analyze_message(message)
     if not (message or "").strip():
         return {**heuristic, "engine": "heurística", "confidence": None}
-    # High-risk contextual signals must not be downgraded by an uncertain small demo model.\n    if heuristic["risk"] == "Alto":\n        return {**heuristic, "engine": "heurística (sinais combinados)", "confidence": None}\n    try:\n        model = _get_model()
+    # High-risk contextual signals must not be downgraded by an uncertain small demo model.
+    if heuristic["risk"] == "Alto":
+        return {**heuristic, "engine": "heurística (sinais combinados)", "confidence": None}
+    try:
+        model = _get_model()
         probabilities = model.predict_proba([message])[0]
         classes = list(model.classes_)
         idx = max(range(len(probabilities)), key=lambda i: probabilities[i])
