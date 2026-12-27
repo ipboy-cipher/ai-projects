@@ -9,6 +9,7 @@ RULES = [
     ("Prémio ou oferta inesperada", ["ganhaste", "ganhou", "prémio", "premio", "oferta grátis", "oferta gratis", "recompensa", "selecionado"], 2),
     ("Pedido relacionado com pagamento", ["transferência", "transferencia", "pagamento pendente", "taxa de entrega", "confirmar pagamento"], 2),
     ("Ação solicitada através de link", ["clica no link", "clique no link", "link abaixo", "abre o link", "abra o link", "acede ao link", "acesse ao link"], 2),
+    ("Pedido de confirmação de dados sob pressão", ["confirma imediatamente os teus dados", "confirme imediatamente os seus dados", "confirma os teus dados imediatamente", "confirme os seus dados imediatamente"], 1),
     ("Referência a uma organização ou serviço", ["banco", "conta", "suporte", "administração", "administracao", "microsoft", "google", "whatsapp", "correios"], 1),
 ]
 
@@ -27,6 +28,8 @@ NEGATION_PATTERNS = [
     r"\bn[aã]o\s+(?:envies|envie|enviar|mandes|mande|partilhes|partilhe|forneças|forneca|forneça|introduzas|introduza|insiras|insira|divulgues|divulgue)\b",
     r"\bnunca\s+(?:envies|envie|mandes|mande|partilhes|partilhe|forneças|forneca|forneça|introduzas|introduza|insiras|insira)\b",
     r"\bn[aã]o\s+deves\s+(?:enviar|partilhar|fornecer|introduzir|divulgar)\b",
+    r"\bnunca\s+(?:deves|deverás|deveras)\s+(?:fornecer|partilhar|compartilhar|enviar|divulgar)\b",
+    r"\bn[aã]o\s+(?:deves|deverás|deveras)\s+(?:fornecer|partilhar|compartilhar|enviar|divulgar)\b",
     r"\bnunca\s+(?:deve|deverá|devera|pode)\s+ser\s+(?:partilhada|compartilhada|enviada|divulgada)\b",
     r"\bn[aã]o\s+(?:deve|deverá|devera|pode)\s+ser\s+(?:partilhada|compartilhada|enviada|divulgada)\b",
 ]
