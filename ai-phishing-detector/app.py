@@ -71,10 +71,10 @@ if run:
 
     st.divider()
     st.subheader("Resultado da análise local")
-    a, b, c = st.columns(3)
+    a, b = st.columns(2)
     a.metric("Nível indicativo de risco", result["risk"])
     b.metric("Pontuação local", f'{result["score"]}/10')
-    c.metric("Motor utilizado", result.get("engine", "heurística"))
+    st.caption(f"Motor de análise: {result.get('engine', 'heurística')}")
     confidence = result.get("confidence")
     if confidence is not None:
         st.caption(f"Confiança interna do classificador local: {confidence:.0%} — não é uma probabilidade garantida.")
