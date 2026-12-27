@@ -30,6 +30,9 @@ TRAINING_EXAMPLES = [
 ("A sua inscrição foi recebida e será analisada pela secretaria.", "legit"),
 ("O recibo está anexado a esta mensagem para consulta.", "legit"),
 ("Consulte o estado do pedido entrando diretamente na aplicação oficial.", "legit"),
+("Estamos a atualizar o cadastro interno. Não envies palavras-passe nem códigos de confirmação.", "legit"),
+("A palavra-passe nunca deve ser partilhada por mensagem. Contacta o suporte oficial se precisares de ajuda.", "legit"),
+("A equipa financeira confirmou o pagamento da transferência. Não é necessário enviar códigos.", "legit"),
 ("URGENTE: a sua conta será bloqueada. Confirme a palavra-passe neste link.", "phishing"),
 ("A sua conta foi suspensa. Introduza os seus dados de acesso imediatamente.", "phishing"),
 ("Ganhou um prémio! Pague uma taxa para receber a recompensa.", "phishing"),
@@ -50,6 +53,8 @@ TRAINING_EXAMPLES = [
 ("Verifique o seu email e palavra-passe para receber a oferta selecionada.", "phishing"),
 ("A sua conta será eliminada hoje se não confirmar os dados imediatamente.", "phishing"),
 ("Clique aqui para validar o PIN e impedir a suspensão do serviço.", "phishing"),
+("A tua conta está em análise. Para evitar limitações, envia o teu código de confirmação e os teus dados de acesso diretamente nesta conversa.", "phishing"),
+("A tua transferência está pendente. Envia o código de confirmação e os dados da tua conta nesta conversa.", "phishing"),
 ]
 
 _model = None
@@ -73,8 +78,7 @@ def analyze_with_fallback(message: str) -> dict:
     heuristic = analyze_message(message)
     if not (message or "").strip():
         return {**heuristic, "engine": "heurística", "confidence": None}
-    try:
-        model = _get_model()
+    # High-risk contextual signals must not be downgraded by an uncertain small demo model.\n    if heuristic["risk"] == "Alto":\n        return {**heuristic, "engine": "heurística (sinais combinados)", "confidence": None}\n    try:\n        model = _get_model()
         probabilities = model.predict_proba([message])[0]
         classes = list(model.classes_)
         idx = max(range(len(probabilities)), key=lambda i: probabilities[i])
