@@ -12,20 +12,45 @@ with st.sidebar:
     st.markdown("**Não introduza** palavras-passe, códigos OTP ou dados pessoais reais.")
     st.markdown("Projeto demonstrativo de Ipboy Cipher.")
 
+def load_example(text):
+    st.session_state["message_input"] = text
+
+if "message_input" not in st.session_state:
+    st.session_state["message_input"] = ""
+
 left, right = st.columns([3, 2])
-with left:
-    message = st.text_area("Mensagem a analisar", height=220, placeholder="Cole aqui uma mensagem suspeita (remova dados pessoais primeiro)...")
-    run = st.button("🔎 Analisar mensagem", type="primary", use_container_width=True)
 with right:
     st.subheader("Exemplos seguros")
-    if st.button("Carregar exemplo suspeito", use_container_width=True):
-        st.session_state["demo_message"] = "URGENTE: a sua conta bancária será bloqueada. Confirme a sua palavra-passe em http://secure-account-check.example.com"
-    if st.button("Carregar exemplo comum", use_container_width=True):
-        st.session_state["demo_message"] = "Olá, a reunião de amanhã foi alterada para as 10h. Obrigado."
-    st.caption("Os exemplos usam domínios reservados para documentação; não os abra.")
+    st.button(
+        "Carregar exemplo suspeito",
+        use_container_width=True,
+        on_click=load_example,
+        args=("URGENTE: a sua conta bancária será bloqueada. Confirme a sua palavra-passe em http://secure-account-check.example.com",),
+    )
+    st.button(
+        "Carregar exemplo comum",
+        use_container_width=True,
+        on_click=load_example,
+        args=("Olá, a reunião de amanhã foi alterada para as 10h. Obrigado.",),
+    )
+    st.button(
+        "Carregar exemplo educativo",
+        use_container_width=True,
+        on_click=load_example,
+        args=("Nunca deves fornecer a tua palavra-passe a terceiros. Protege os teus dados e ativa a autenticação de dois fatores.",),
+    )
+    st.caption("Os exemplos usam texto demonstrativo e domínios reservados para documentação; não abras os links.")
 
-if "demo_message" in st.session_state and not message:
-    message = st.session_state["demo_message"]
+with left:
+    st.text_area(
+        "Mensagem a analisar",
+        height=220,
+        placeholder="Cole aqui uma mensagem suspeita (remova dados pessoais primeiro)...",
+        key="message_input",
+    )
+    run = st.button("🔎 Analisar mensagem", type="primary", use_container_width=True)
+
+message = st.session_state["message_input"]
 
 if run:
     result = analyze_with_fallback(message)
